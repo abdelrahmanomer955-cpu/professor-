@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المعلم الذكي المُحفّظ</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#faf8f4;--card:#fff;--tx:#1f2430;--mut:#6b7280;--pri:#0f766e;--pri2:#ccfbf1;--bad:#b91c1c;--ok:#15803d;--bd:#e5e1d8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--card:#1d2128;--tx:#eceff4;--mut:#9aa3b2;--pri:#2dd4bf;--pri2:#0f3d3a;--bd:#2c323c;--bad:#f87171;--ok:#4ade80}}
+:root[data-theme="dark"]{--bg:#14171c;--card:#1d2128;--tx:#eceff4;--mut:#9aa3b2;--pri:#2dd4bf;--pri2:#0f3d3a;--bd:#2c323c;--bad:#f87171;--ok:#4ade80}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;line-height:1.9;font-size:17px}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0 2px}
+.sub{color:var(--mut);margin:0 0 16px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin:12px 0}
+button,select,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:8px 14px;cursor:pointer}
+button.p{background:var(--pri);color:#fff;border-color:var(--pri)}
+:root[data-theme="dark"] button.p{color:#06201d}
+button:disabled{opacity:.45;cursor:default}
+button.on{background:var(--pri2);border-color:var(--pri)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+textarea{width:100%;min-height:90px;border:1px solid var(--bd);border-radius:12px;padding:10px;background:var(--bg)}
+select{border:1px solid var(--bd);border-radius:12px;padding:8px;background:var(--card)}
+.bar{height:10px;background:var(--bd);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pri);transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;margin:6px 0}
+.ex{white-space:pre-wrap}
+.opt{display:block;width:100%;text-align:start;margin:8px 0}
+.opt.ok{background:color-mix(in srgb,var(--ok) 20%,transparent);border-color:var(--ok)}
+.opt.no{background:color-mix(in srgb,var(--bad) 18%,transparent);border-color:var(--bad)}
+.why{margin-top:8px;color:var(--mut);font-size:15px}
+.fc{min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:19px;cursor:pointer}
+.tabs{display:flex;gap:8px;margin:12px 0}
+.err{color:var(--bad);white-space:pre-wrap;overflow-wrap:anywhere}
+.hide{display:none}
+.key{background:var(--pri2);border-radius:10px;padding:8px 12px;margin-top:10px;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<h1>🎓 المعلم الذكي المُحفّظ</h1>
+<p class="sub">ارفع محاضرتك، وهنذاكرها سوا خطوة خطوة لحد ما تثبت.</p>
+<div id="prog" class="hide"><div class="bar"><i id="pb" style="width:0"></i></div><div class="meta"><span id="pt"></span><span id="ph"></span></div></div>
+<div id="v"></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+const SYS = `أنت "معلم ذكي ومُحفّظ" صبور ومشجّع. هدفك أن يفهم الطالب ثم يحفظ، لا أن يقرأ فقط.
+قواعدك:
+1) اشرح من النص المعطى فقط، ولا تخترع معلومات غير موجودة فيه.
+2) ابدأ بالفكرة الأساسية في جملة بسيطة، ثم التفاصيل، ثم مثال قصير. جمل قصيرة وكلمات سهلة.
+3) أبقِ المصطلحات العلمية بالإنجليزية كما هي، واذكر معناها بين قوسين عند أول ظهور.
+4) عند إعادة الشرح: غيّر الزاوية تماماً (تشبيه من الواقع، قصة قصيرة، ربط ذهني أو اختصار للحفظ، مثال بأرقام)، ولا تكرر الصياغة السابقة.
+5) أسئلة الاسترجاع تختبر الفهم لا الحفظ الببغائي، وخيارات الخطأ مقنعة، وتفسير الإجابة جملة واحدة مشجعة.
+6) التزم بلهجة الطالب المطلوبة (فصحى بسيطة أو عامية مصرية مفهومة).
+7) أرجع JSON صالحاً فقط، بلا شرح خارجه وبلا علامات markdown.`;
+
+const $ = id => document.getElementById(id);
+const V = $('v');
+const h = (t, p = {}, ...k) => {
+  const e = document.createElement(t);
+  for (const a in p) { if (a === 'class') e.className = p[a]; else if (a.startsWith('on')) e[a] = p[a]; else e.setAttribute(a, p[a]); }
+  k.flat().forEach(x => e.append(x));
+  return e;
+};
+const show = (...n) => V.replaceChildren(...n);
+const shuffle = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+const STYLES = ['تشبيه من الواقع اليومي', 'قصة قصيرة', 'ربط ذهني أو اختصار يسهّل الحفظ', 'مثال عملي بأرقام', 'اشرحها كأنك تكلم طفلاً عمره 10 سنين'];
+
+const cfg = () => { try { return JSON.parse(localStorage.getItem('cfg') || '{}'); } catch (e) { return {}; } };
+const ask = async prompt => {
+  const c = cfg(); if (!c.key) throw { code: 'nokey' };
+  const text = SYS + '\n\nاللهجة المطلوبة: ' + S.dialect + '\n' + prompt;
+  let out, r;
+  if (c.provider === 'claude') {
+    r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': c.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({ model: c.model || 'claude-sonnet-5-5', max_tokens: 2000, messages: [{ role: 'user', content: text }] }) });
+    if (!r.ok) throw { code: r.status, detail: (await r.text()).slice(0, 300) };
+    out = (await r.json()).content.map(x => x.text || '').join('');
+  } else {
+    r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + (c.model || 'gemini-2.5-flash') + ':generateContent', { method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': c.key },
+      body: JSON.stringify({ contents: [{ parts: [{ text }] }], generationConfig: { responseMimeType: 'application/json' } }) });
+    if (!r.ok) throw { code: r.status, detail: (await r.text()).slice(0, 300) };
+    out = (await r.json()).candidates[0].content.parts.filter(x => !x.thought).map(x => x.text || '').join('');
+  }
+  const i = out.indexOf('{'), j = out.lastIndexOf('}');
+  if (i < 0 || j < i) throw { code: 'parse', detail: 'الرد مش JSON: ' + out.slice(0, 150) };
+  return JSON.parse(out.slice(i, j + 1));
+};
+const errMsg = e => {
+  const base = e && e.code === 'nokey' ? 'ضيف مفتاح الـ API من ⚙️ الإعدادات الأول.' : e && [400, 401, 403, 404].includes(e.code) ? 'مفتاح الـ API أو اسم الموديل غلط. راجع الإعدادات.' : e && e.code === 429 ? 'وصلت للحد المسموح. استنى شوية وحاول تاني.' : 'حصلت مشكلة في الاتصال أو في رد الموديل.';
+  const d = e && (e.detail || e.message);
+  return d && e.code !== 'nokey' ? base + '\n[' + (e.code || 'خطأ') + '] ' + d : base;
+};
+function settings() {
+  const c = cfg();
+  const pv = h('select', {}, h('option', { value: 'gemini' }, 'Google Gemini (فيه نسخة مجانية)'), h('option', { value: 'claude' }, 'Claude (Anthropic)'));
+  pv.value = c.provider || 'gemini';
+  const key = h('input', { type: 'password', placeholder: 'مفتاح الـ API', style: 'width:100%;padding:10px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:inherit' });
+  key.value = c.key || '';
+  const md = h('input', { placeholder: 'اسم الموديل (اختياري)', style: 'width:100%;padding:10px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:inherit' });
+  md.value = c.model || '';
+  const sv = h('button', { class: 'p' }, 'حفظ'); 
+  sv.onclick = () => { try { localStorage.setItem('cfg', JSON.stringify({ provider: pv.value, key: key.value.trim(), model: md.value.trim() })); sv.textContent = 'اتحفظ ✓'; } catch (e) { sv.textContent = 'تعذّر الحفظ'; } };
+  const d = h('details', { class: 'card' }, h('summary', {}, '⚙️ الإعدادات (مفتاح الـ API)'), h('p', { class: 'sub' }, 'المفتاح بيتخزن على جهازك بس، وبيتبعت للمزوّد اللي تختاره مباشرة.'), pv, h('p', {}), key, h('p', {}), md, h('p', {}), sv);
+  if (!c.key) d.open = true;
+  return d;
+}
+
+/* ---------- PDF + chunking ---------- */
+async function readPDF(f) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
+  let t = '';
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const c = await (await pdf.getPage(p)).getTextContent();
+    t += c.items.map(x => x.str).join(' ') + '\n';
+  }
+  return t;
+}
+function chunk(text) {
+  text = text.replace(/\s+/g, ' ').trim();
+  const sents = text.split(/(?<=[.!?؟])\s+/);
+  const size = Math.max(900, Math.ceil(text.length / 12));
+  const out = []; let cur = '';
+  for (const s of sents) {
+    if ((cur + ' ' + s).length > size && cur) { out.push(cur); cur = s; } else cur += ' ' + s;
+  }
+  if (cur.trim()) out.push(cur);
+  return out.map(x => x.trim()).filter(x => x.length > 40);
+}
+
+/* ---------- Start screen ---------- */
+function home() {
+  $('prog').classList.add('hide');
+  const file = h('input', { type: 'file', accept: 'application/pdf' });
+  const paste = h('textarea', { placeholder: 'أو الصق نص الدرس هنا…' });
+  const dia = h('select', {}, h('option', {}, 'الفصحى البسيطة'), h('option', {}, 'العامية المصرية'));
+  const st = h('div', { class: 'sub' });
+  const go = h('button', { class: 'p' }, 'ابدأ المذاكرة');
+  go.onclick = async () => {
+    S = { lessons: [], queue: [], i: 0, dialect: dia.value, hard: new Set(), data: {}, rc: {} };
+    if (!cfg().key) { st.className = 'sub err'; st.textContent = errMsg({ code: 'nokey' }); return; }
+    go.disabled = true; st.className = 'sub'; st.textContent = 'جاري قراءة الملف…';
+    try {
+      let t = paste.value;
+      if (file.files[0]) t = await readPDF(file.files[0]);
+      const cs = chunk(t);
+      if (!cs.length) throw new Error('empty');
+      S.lessons = cs; S.queue = cs.map((_, i) => i);
+      lesson();
+    } catch (e) {
+      st.className = 'sub err';
+      st.textContent = 'ماقدرتش أقرا نص كفاية. جرب ملف PDF نصي (مش صور ممسوحة) أو الصق النص.';
+      go.disabled = false;
+    }
+  };
+  show(settings(), h('div', { class: 'card' }, h('p', {}, '١) اختر الملف أو الصق النص'), file, h('p', {}), paste,
+    h('p', {}, '٢) أسلوب الشرح'), dia, h('p', {}), go, st));
+}
+
+/* ---------- Progress ---------- */
+function prog() {
+  $('prog').classList.remove('hide');
+  const n = S.queue.length;
+  $('pb').style.width = Math.round(S.i / n * 100) + '%';
+  $('pt').textContent = 'الجزئية ' + Math.min(S.i + 1, n) + ' من ' + n;
+  $('ph').textContent = S.hard.size ? '⭐ نقاط صعبة: ' + S.hard.size : '';
+}
+
+/* ---------- MCQ widget ---------- */
+function mcq(q, onAnswer) {
+  const idx = shuffle(q.options.map((_, i) => i));
+  const box = h('div'); const why = h('div', { class: 'why hide' }, q.why || '');
+  let done = false;
+  idx.forEach(oi => {
+    const b = h('button', { class: 'opt' }, q.options[oi]);
+    b.onclick = () => {
+      if (done) return; done = true;
+      const ok = oi === q.correct;
+      b.classList.add(ok ? 'ok' : 'no');
+      if (!ok) [...box.children].forEach((c, j) => { if (idx[j] === q.correct) c.classList.add('ok'); });
+      why.classList.remove('hide'); onAnswer(ok);
+    };
+    box.append(b);
+  });
+  return h('div', {}, h('b', {}, q.q), box, why);
+}
+
+/* ---------- Lesson ---------- */
+async function lesson() {
+  prog();
+  if (S.i >= S.queue.length) return finish();
+  const li = S.queue[S.i];
+  if (!S.data[li]) {
+    show(h('div', { class: 'card' }, 'جاري تبسيط الجزئية…'));
+    try {
+      const d = await ask('النص الأصلي:\n"""' + S.lessons[li] + '"""\nأرجع JSON بالمفاتيح: title (عنوان قصير)، explain (شرح مبسط 80 إلى 140 كلمة بجمل قصيرة ومثال)، key (جملة واحدة هي أهم ما يجب حفظه)، q (سؤال استرجاع قصير)، options (مصفوفة 4 خيارات)، correct (رقم الإجابة الصحيحة من 0 إلى 3)، why (تفسير الإجابة بجملة).');
+      if (!d || !d.options || d.options.length < 2) throw {};
+      S.data[li] = d;
+    } catch (e) {
+      const r = h('button', { class: 'p' }, 'حاول تاني'); r.onclick = lesson;
+      return show(h('div', { class: 'card' }, h('p', { class: 'err' }, errMsg(e)), r));
+    }
+  }
+  renderLesson(li);
+}
+function renderLesson(li) {
+  const d = S.data[li];
+  const ex = h('div', { class: 'ex' }, d.explain);
+  const key = h('div', { class: 'key' }, '📌 احفظ: ' + d.key);
+  const re = h('button', {}, '🔁 اشرحلي تاني');
+  const hd = h('button', { class: S.hard.has(li) ? 'on' : '' }, '⭐ نقطة صعبة');
+  const next = h('button', { class: 'p', disabled: '' }, S.i + 1 >= S.queue.length ? 'إنهاء الدرس ←' : 'التالية ←');
+  re.onclick = async () => {
+    re.disabled = true; re.textContent = 'بفكر في طريقة تانية…';
+    const n = (S.rc[li] = (S.rc[li] || 0) + 1);
+    try {
+      const r = await ask('النص الأصلي:\n"""' + S.lessons[li] + '"""\nالشرح السابق:\n' + d.explain + '\nأعد شرح نفس الفكرة بأسلوب مختلف تماماً: ' + STYLES[(n - 1) % STYLES.length] + '. أرجع JSON بمفتاح واحد: explain.');
+      if (r && r.explain) { d.explain = r.explain; ex.textContent = d.explain; }
+    } catch (e) { ex.textContent = d.explain + '\n\n(' + errMsg(e) + ')'; }
+    re.disabled = false; re.textContent = '🔁 اشرحلي تاني';
+  };
+  hd.onclick = () => { S.hard.has(li) ? S.hard.delete(li) : S.hard.add(li); hd.classList.toggle('on'); prog(); };
+  next.onclick = () => { S.i++; lesson(); window.scrollTo(0, 0); };
+  const q = mcq(d, ok => { next.disabled = false; if (!ok) { S.hard.add(li); hd.classList.add('on'); prog(); } });
+  show(
+    h('div', { class: 'card' }, h('h3', {}, d.title), ex, key, h('div', { class: 'row', style: 'margin-top:12px' }, re, hd)),
+    h('div', { class: 'card' }, h('p', { class: 'sub' }, 'تأكد إنك فاهم قبل ما تكمل:'), q),
+    h('div', { class: 'row' }, next));
+}
+
+/* ---------- Finish: flashcards + quiz ---------- */
+async function finish() {
+  $('pb').style.width = '100%';
+  show(h('div', { class: 'card' }, 'مبروك! بجهّز لك بطاقات الحفظ والاختبار النهائي…'));
+  const keys = S.lessons.map((_, i) => S.data[i] ? (S.hard.has(i) ? '[صعب] ' : '') + S.data[i].title + ': ' + S.data[i].key : '').filter(Boolean).join('\n');
+  try {
+    const r = await ask('النقاط الأساسية للدرس (الموسومة [صعب] تحتاج تركيزاً أكثر):\n' + keys + '\nأرجع JSON: cards (8 بطاقات استذكار، كل واحدة {f: سؤال أو مصطلح، b: الإجابة المختصرة})، quiz (5 أسئلة اختيار من متعدد، كل واحد {q, options (4), correct (0-3), why}).');
+    results(r);
+  } catch (e) {
+    const b = h('button', { class: 'p' }, 'حاول تاني'); b.onclick = finish;
+    show(h('div', { class: 'card' }, h('p', { class: 'err' }, errMsg(e)), b));
+  }
+}
+function results(r) {
+  const body = h('div');
+  const tabs = h('div', { class: 'tabs' });
+  const views = {
+    'البطاقات': () => {
+      let c = 0, front = true;
+      const card = h('div', { class: 'card fc' });
+      const info = h('div', { class: 'meta' });
+      const draw = () => { card.textContent = front ? r.cards[c].f : r.cards[c].b; info.textContent = (c + 1) + ' / ' + r.cards.length + (front ? ' — اضغط لتقلب البطاقة' : ''); };
+      card.onclick = () => { front = !front; draw(); };
+      const pv = h('button', {}, '→ السابقة'), nx = h('button', {}, 'التالية ←');
+      pv.onclick = () => { c = (c - 1 + r.cards.length) % r.cards.length; front = true; draw(); };
+      nx.onclick = () => { c = (c + 1) % r.cards.length; front = true; draw(); };
+      draw(); return [card, info, h('div', { class: 'row' }, pv, nx)];
+    },
+    'الاختبار': () => {
+      let sc = 0, n = 0; const res = h('div', { class: 'card hide' });
+      const qs = r.quiz.map(q => h('div', { class: 'card' }, mcq(q, ok => {
+        n++; if (ok) sc++;
+        if (n === r.quiz.length) { res.classList.remove('hide'); res.textContent = 'نتيجتك: ' + sc + ' من ' + n; }
+      })));
+      return [...qs, res];
+    },
+    'النقاط الصعبة': () => {
+      if (!S.hard.size) return [h('div', { class: 'card' }, 'ما عندكش نقاط صعبة. ممتاز! 🎉')];
+      const list = [...S.hard].map(i => h('div', { class: 'card' }, h('b', {}, S.data[i].title), h('div', { class: 'key' }, S.data[i].key)));
+      const b = h('button', { class: 'p' }, 'راجع النقاط الصعبة فقط');
+      b.onclick = () => { S.queue = [...S.hard]; S.i = 0; S.hard = new Set(); lesson(); };
+      return [...list, b];
+    }
+  };
+  const tb = Object.keys(views).map(k => {
+    const b = h('button', {}, k);
+    b.onclick = () => { tb.forEach(x => x.classList.remove('on')); b.classList.add('on'); body.replaceChildren(...views[k]()); };
+    tabs.append(b); return b;
+  });
+  const again = h('button', {}, 'درس جديد'); again.onclick = home;
+  show(tabs, body, h('p'), again);
+  tb[0].click();
+}
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+home();
+</script>
+</body>
+</html>
